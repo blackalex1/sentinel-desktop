@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:facade="using:SentinelDesktop.Facade"
+        xmlns:dsControls="using:SentinelDesktop.DesignSystem.Controls"
+        xmlns:local="using:SentinelDesktop.Theme.Default.Views"
+        x:Class="SentinelDesktop.Theme.Default.Views.MainWindow"
+        x:DataType="facade:ISentinelShellScreen"
+        Title="Sentinel Secure Desktop"
+        Icon="avares://SentinelDesktop.DesignSystem/Assets/app.ico"
+        Width="1160" Height="740"
+        MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Sentinel.Brush.BgWindow}">
+
+    <Grid>
+        <dsControls:SentinelBackdrop />
+
+        <Grid ColumnDefinitions="232,*">
+            <local:SidebarView Grid.Column="0" DataContext="{Binding}" />
+
+            <Border Grid.Column="1"
+                    Margin="10,10,10,10"
+                    Background="{DynamicResource Sentinel.Brush.BgShellOuter}"
+                    BorderBrush="{DynamicResource Sentinel.Brush.BorderShell}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Sentinel.Radius.Card}">
+                <TransitioningContentControl Content="{Binding CurrentPage}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

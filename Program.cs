@@ -47,9 +47,13 @@ sealed class Program
         }
         catch { }
 
+        // Apply any staged DLL/binary updates before any service or P/Invoke loads native libraries
+        Services.CoreUpdateService.ApplyPendingUpdates();
+
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
             try { Services.WindowsSystemProxyService.DisableSystemProxy(); } catch { }
+            try { Services.DesktopTunRoutingService.TeardownTunRoutes(); } catch { }
             LogCrash("AppDomain.UnhandledException", e.ExceptionObject as Exception);
         };
 
@@ -66,6 +70,7 @@ sealed class Program
         catch (Exception ex)
         {
             try { Services.WindowsSystemProxyService.DisableSystemProxy(); } catch { }
+            try { Services.DesktopTunRoutingService.TeardownTunRoutes(); } catch { }
             LogCrash("Main Catch", ex);
             throw;
         }

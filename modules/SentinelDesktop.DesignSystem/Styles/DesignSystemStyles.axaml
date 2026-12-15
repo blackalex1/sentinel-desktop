@@ -1,0 +1,283 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SentinelDesktop.DesignSystem.Styles.DesignSystemStyles">
+
+    <!-- Global Typography -->
+    <Style Selector="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource Sentinel.Font.Body}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextSecondary}"/>
+    </Style>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgWindow}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+    </Style>
+
+    <!-- Primary Surface Card -->
+    <Style Selector="Border.glass-card">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderSubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Card}"/>
+        <Setter Property="Padding" Value="{DynamicResource Sentinel.Padding.Card}"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource Sentinel.BoxShadow.Card}"/>
+    </Style>
+
+    <Style Selector="Border.glass-card:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHover}"/>
+    </Style>
+
+    <!-- Elevated Sub-panel -->
+    <Style Selector="Border.sub-panel">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceSub}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderSubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.SubCard}"/>
+        <Setter Property="Padding" Value="{DynamicResource Sentinel.Padding.SubCard}"/>
+    </Style>
+
+    <!-- Table Row -->
+    <Style Selector="Border.table-row">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderSubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.SubCard}"/>
+    </Style>
+
+    <Style Selector="Border.table-row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderDefault}"/>
+    </Style>
+
+    <Style Selector="Border.table-row.dragover">
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+    </Style>
+
+    <Style Selector="Border.table-row.dragging">
+        <Setter Property="Opacity" Value="0.65"/>
+    </Style>
+
+    <!-- Navigation Item Button -->
+    <Style Selector="Button.nav-item">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Button}"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextMuted}"/>
+    </Style>
+
+    <Style Selector="Button.nav-item /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.NavHoverBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.NavHoverBorder}"/>
+    </Style>
+
+    <Style Selector="Button.nav-item.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.NavActiveBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.NavActiveBorder}"/>
+    </Style>
+
+    <Style Selector="Button.nav-item.active">
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+    </Style>
+
+    <!-- Segmented Mode Selector Button -->
+    <Style Selector="Button.segment-btn">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.SegmentBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderDefault}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Input}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextMuted}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="12,8"/>
+    </Style>
+
+    <Style Selector="Button.segment-btn:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+    </Style>
+
+    <Style Selector="Button.segment-btn.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.SegmentActiveBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.SegmentActiveBorder}"/>
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Sentinel.Brush.SegmentActiveText}"/>
+    </Style>
+
+    <Style Selector="Button.segment-btn.active">
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.SegmentActiveText}"/>
+    </Style>
+
+    <!-- Accent Primary Action Button -->
+    <Style Selector="Button.accent-glow">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.Primary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextOnPrimary}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Button}"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.accent-glow /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.Primary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextOnPrimary}"/>
+    </Style>
+
+    <Style Selector="Button.accent-glow:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.PrimaryHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.AccentHover}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextOnPrimary}"/>
+    </Style>
+
+    <!-- Hero Connect Button -->
+    <Style Selector="Button.hero-connect">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.HeroIdleBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.HeroIdleBorder}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.HeroButton}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.hero-connect /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.HeroIdleBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.HeroIdleBorder}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+    </Style>
+
+    <Style Selector="Button.hero-connect:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.HeroIdleHoverBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.HeroIdleHoverBorder}"/>
+    </Style>
+
+    <Style Selector="Button.hero-connect.connected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.HeroConnectedBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.HeroConnectedBorder}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.Success}"/>
+    </Style>
+
+    <!-- Theme Picker Card -->
+    <Style Selector="Button.theme-card">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceSub}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderDefault}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.SubCard}"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+
+    <Style Selector="Button.theme-card:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+    </Style>
+
+    <!-- Inputs -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceInput}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderDefault}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Input}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource Sentinel.Brush.Info}"/>
+    </Style>
+
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderInputFocus}"/>
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceInput}"/>
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceInput}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderDefault}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Sentinel.Radius.Input}"/>
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextSecondary}"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Padding" Value="7,0,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent" Padding="0">
+                    <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                        <Border x:Name="CheckBoxOutline"
+                                Grid.Column="0"
+                                Width="15"
+                                Height="15"
+                                CornerRadius="4"
+                                BorderThickness="1.5"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource Sentinel.Brush.BgSurfaceInput}"
+                                BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}">
+                            <PathIcon x:Name="CheckGlyph"
+                                      Data="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+                                      Width="10"
+                                      Height="10"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}"
+                                      IsVisible="False"/>
+                        </Border>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Grid.Column="1"
+                                          Margin="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="CheckBox:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+    </Style>
+
+    <Style Selector="CheckBox:pointerover /template/ Border#CheckBoxOutline">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.BgSurfaceHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.BorderHighlight}"/>
+    </Style>
+
+    <Style Selector="CheckBox:checked">
+        <Setter Property="Foreground" Value="{DynamicResource Sentinel.Brush.TextPrimary}"/>
+    </Style>
+
+    <Style Selector="CheckBox:checked /template/ Border#CheckBoxOutline">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.Primary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.Primary}"/>
+    </Style>
+
+    <Style Selector="CheckBox:checked:pointerover /template/ Border#CheckBoxOutline">
+        <Setter Property="Background" Value="{DynamicResource Sentinel.Brush.PrimaryHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Sentinel.Brush.AccentHover}"/>
+    </Style>
+
+    <Style Selector="CheckBox:checked /template/ PathIcon#CheckGlyph">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+
+    <Style Selector="CheckBox:disabled">
+        <Setter Property="Opacity" Value="0.5"/>
+    </Style>
+</Styles>

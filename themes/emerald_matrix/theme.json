@@ -1,0 +1,42 @@
+{
+  "id": "emerald_matrix",
+  "name": "Emerald Matrix",
+  "description": "Пример внешней JSON-темы в стиле изумрудной матрицы",
+  "isDark": true,
+  "surfaceStyle": "MinimalOutline",
+  "layoutPackId": "default",
+  "colors": {
+    "bgWindow": "#040B08",
+    "bgSidebar": "#06110D",
+    "bgSurface": "#091813",
+    "bgSurfaceHover": "#0E241C",
+    "bgSurfaceSub": "#06120E",
+    "bgSurfaceInput": "#030907",
+    "bgShellOuter": "#071410",
+    "bgCodeLog": "#020705",
+    "borderSubtle": "#123428",
+    "borderDefault": "#194837",
+    "borderHover": "#10B981",
+    "borderHighlight": "#34D399",
+    "borderShell": "#14382B",
+    "borderInputFocus": "#34D399",
+    "primary": "#059669",
+    "primaryHover": "#10B981",
+    "primaryContainer": "#064E3B",
+    "secondary": "#2DD4BF",
+    "accent": "#10B981",
+    "accentHover": "#34D399",
+    "accentContainer": "#064E3B",
+    "navActiveBg": "#0A261C",
+    "navActiveBorder": "#10B981",
+    "heroIdleBg": "#064E3B",
+    "heroIdleBorder": "#34D399",
+    "heroIdleHoverBg": "#047857",
+    "heroIdleHoverBorder": "#6EE7B7"
+  },
+  "shapes": {
+    "cardRadius": 12,
+    "subCardRadius": 10,
+    "buttonRadius": 8
+  }
+}

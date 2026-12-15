@@ -1,17 +1,27 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Threading;
+using SentinelDesktop.DesignSystem.ThemeHost;
+using SentinelDesktop.Facade;
 using SentinelDesktop.Services;
+using SentinelDesktop.Theme.Default;
+using SentinelDesktop.Theme.MinimalBlueprint;
 using SentinelDesktop.ViewModels;
-using SentinelDesktop.Views.MainWindow;
 
 namespace SentinelDesktop;
 
 public partial class App : Application
 {
+    private UiFacadeRegistry? _facadeRegistry;
+    private ThemeManager? _themeManager;
+    private MainWindowViewModel? _shellViewModel;
+    private TrayController? _trayController;
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -21,40 +31,70 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Reset any stale proxy or unencrypted running configs left by crashed sessions
-            WindowsSystemProxyService.CleanStaleProxyIfPresent();
-            VpnCoreService.CleanupRunningConfig();
+            UiPlatform.Dispatcher = new AvaloniaUiDispatcher();
+            UiPlatform.Host = new AvaloniaUiHost(() => _trayController?.ExitApplication());
 
-            // Background initialization of rule sets and stubs for instant core startups
-            _ = CoreEnvironmentService.EnsureRuleSetsAsync();
+            _facadeRegistry = new UiFacadeRegistry();
+            _facadeRegistry.RegisterPack(new DefaultThemePack(), isFallback: true);
+            _facadeRegistry.RegisterPack(new MinimalBlueprintThemePack(), isFallback: false);
 
-            var mainVm = new MainWindowViewModel();
-            desktop.MainWindow = new MainWindow
+            var externalThemesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "themes");
+            _themeManager = new ThemeManager(_facadeRegistry, externalThemesDir, () => Current);
+            _themeManager.ThemePersistRequested += StorageService.SaveUiTheme;
+            UiPlatform.ThemeCoordinator = _themeManager;
+
+            var initialVault = StorageService.Load();
+            _themeManager.ApplyTheme(initialVault.Settings.UiThemeId, persist: false);
+
+            DataTemplates.Add(new ModularViewLocator(_facadeRegistry));
+
+            _trayController = new TrayController(desktop);
+            _shellViewModel = new MainWindowViewModel();
+
+            if (_facadeRegistry.ResolveShellWindow(_shellViewModel) is Window initialShell)
             {
-                DataContext = mainVm,
-            };
-
-            // Hook application exit to safely terminate core subprocesses and cleanup credentials
-            desktop.Exit += (s, e) =>
-            {
-                WindowsSystemProxyService.DisableSystemProxy();
-                VpnCoreService.Instance.StopSync();
-            };
-
-            AppDomain.CurrentDomain.ProcessExit += (s, e) =>
-            {
-                WindowsSystemProxyService.DisableSystemProxy();
-                VpnCoreService.Instance.StopSync();
-            };
-
-            // If elevated with --auto-connect flag, trigger connection seamlessly
-            if (Program.StartupArgs != null && Program.StartupArgs.Any(a => a == "--auto-connect"))
-            {
-                Dispatcher.UIThread.Post(async () =>
-                {
-                    await mainVm.Dashboard.StartConnectionAsync();
-                }, DispatcherPriority.Loaded);
+                _trayController.AttachShellWindow(initialShell, swapExisting: false);
+                desktop.MainWindow = initialShell;
             }
+
+            _facadeRegistry.ActivePackChanged += _ =>
+            {
+                UiPlatform.Dispatcher.Post(() =>
+                {
+                    if (_facadeRegistry == null || _shellViewModel == null || _trayController == null) return;
+                    if (_facadeRegistry.ResolveShellWindow(_shellViewModel) is Window nextShell &&
+                        desktop.MainWindow?.GetType() != nextShell.GetType())
+                    {
+                        _trayController.AttachShellWindow(nextShell, swapExisting: true);
+                    }
+                });
+            };
+
+            if (desktop.Args != null && desktop.Args.Contains("--auto-connect", StringComparer.OrdinalIgnoreCase))
+            {
+                _ = Task.Delay(600).ContinueWith(_ =>
+                {
+                    UiPlatform.Dispatcher.Post(() =>
+                    {
+                        if (_shellViewModel != null)
+                        {
+                            _ = _shellViewModel.Dashboard.StartConnectionAsync();
+                        }
+                    });
+                });
+            }
+
+            AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+            {
+                WindowsSystemProxyService.DisableSystemProxy();
+                VpnCoreService.Instance.StopSync();
+            };
+
+            desktop.Exit += (_, _) =>
+            {
+                WindowsSystemProxyService.DisableSystemProxy();
+                VpnCoreService.Instance.StopSync();
+            };
         }
 
         base.OnFrameworkInitializationCompleted();

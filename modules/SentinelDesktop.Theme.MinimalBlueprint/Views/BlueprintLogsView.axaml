@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:facade="using:SentinelDesktop.Facade"
+             xmlns:models="using:SentinelDesktop.Models"
+             xmlns:ds="using:SentinelDesktop.DesignSystem.Attached"
+             x:Class="SentinelDesktop.Theme.MinimalBlueprint.Views.BlueprintLogsView"
+             x:DataType="facade:ILogsScreen">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="24,18,24,22">
+        <!-- BLUEPRINT HEADER STRIP -->
+        <Border Grid.Row="0" Background="{DynamicResource Sentinel.Brush.BgSurface}" BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <CheckBox IsChecked="{Binding AutoScroll, Mode=TwoWay}" VerticalAlignment="Center">
+                        <TextBlock Text="AUTO_SCROLL" FontSize="10" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </CheckBox>
+                    <Button Command="{Binding CopyLogsCommand}" Classes="segment-btn" Padding="10,5" CornerRadius="4">
+                        <TextBlock Text="COPY" FontSize="10" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding ClearLogsCommand}" Background="{DynamicResource Sentinel.Brush.DangerContainer}" BorderBrush="{DynamicResource Sentinel.Brush.DangerBorder}" BorderThickness="1" Padding="10,5" CornerRadius="4">
+                        <TextBlock Text="CLEAR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Danger}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="// TELEMETRY STREAM" FontSize="14" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    <TextBlock Text="{Binding TotalCount, StringFormat='TOTAL:{0}'}" FontSize="10.5" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" FontFamily="{DynamicResource Sentinel.Font.Mono}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding DisplayCount, StringFormat='SHOWN:{0}'}" FontSize="10.5" Foreground="{DynamicResource Sentinel.Brush.Success}" FontFamily="{DynamicResource Sentinel.Font.Mono}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- BLUEPRINT FILTER BAR -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                <Button Command="{Binding SetFilterCommand}" CommandParameter="ALL" Classes="segment-btn" Classes.active="{Binding IsAllFilterActive}" Padding="9,5" CornerRadius="4">
+                    <TextBlock Text="ALL" FontSize="10" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                </Button>
+                <Button Command="{Binding SetFilterCommand}" CommandParameter="CORE" Classes="segment-btn" Classes.active="{Binding IsCoreFilterActive}" Padding="9,5" CornerRadius="4">
+                    <TextBlock Text="CORE" FontSize="10" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                </Button>
+                <Button Command="{Binding SetFilterCommand}" CommandParameter="APP" Classes="segment-btn" Classes.active="{Binding IsAppFilterActive}" Padding="9,5" CornerRadius="4">
+                    <TextBlock Text="APP" FontSize="10" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                </Button>
+                <Button Command="{Binding SetFilterCommand}" CommandParameter="ERROR" Classes="segment-btn" Classes.active="{Binding IsErrorFilterActive}" Padding="9,5" CornerRadius="4">
+                    <TextBlock Text="ERR/WARN" FontSize="10" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                </Button>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <ComboBox ItemsSource="{Binding AvailableLogLevels}" SelectedItem="{Binding SelectedLogLevel, Mode=TwoWay}" Width="140" Height="30" CornerRadius="4" FontSize="10.5">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:LogLevelOption">
+                            <TextBlock Text="{Binding DisplayName}" FontSize="10.5" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox Text="{Binding SearchQuery, Mode=TwoWay}" Width="180" Watermark="grep..." FontSize="11" FontFamily="{DynamicResource Sentinel.Font.Mono}" CornerRadius="4" />
+            </StackPanel>
+        </Grid>
+
+        <!-- MONO LOG STREAM -->
+        <Border Grid.Row="2" Background="{DynamicResource Sentinel.Brush.BgCodeLog}" BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}" BorderThickness="1" CornerRadius="4" Padding="8">
+            <ListBox ItemsSource="{Binding DisplayLogs}"
+                     ds:AutoScrollBehavior.IsEnabled="{Binding AutoScroll}"
+                     Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:LogEntry">
+                        <DockPanel Margin="0,1">
+                            <TextBlock Text="{Binding TimeFormatted}" FontFamily="{DynamicResource Sentinel.Font.Mono}" FontSize="10.5" Foreground="{DynamicResource Sentinel.Brush.TextDim}" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                            <Border ds:ToneAssist.BadgeTone="{Binding SourceTone}" BorderThickness="1" CornerRadius="3" Padding="4,0" Margin="0,0,8,0" DockPanel.Dock="Left">
+                                <TextBlock Text="{Binding Source}" FontSize="9" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding SourceTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            </Border>
+                            <TextBlock Text="{Binding Level, StringFormat='[{0}]'}" FontFamily="{DynamicResource Sentinel.Font.Mono}" FontSize="10" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding LevelTone}" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                            <TextBlock Text="{Binding Message}" FontFamily="{DynamicResource Sentinel.Font.Mono}" FontSize="10.5" ds:ToneAssist.ForegroundTone="{Binding LevelTone}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>

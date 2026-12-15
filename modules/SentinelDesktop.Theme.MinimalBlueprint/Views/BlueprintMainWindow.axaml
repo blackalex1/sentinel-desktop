@@ -1,0 +1,87 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:facade="using:SentinelDesktop.Facade"
+        xmlns:ds="using:SentinelDesktop.DesignSystem.Attached"
+        xmlns:dsControls="using:SentinelDesktop.DesignSystem.Controls"
+        x:Class="SentinelDesktop.Theme.MinimalBlueprint.Views.BlueprintMainWindow"
+        x:DataType="facade:ISentinelShellScreen"
+        Title="Sentinel // Minimal Blueprint"
+        Icon="avares://SentinelDesktop.DesignSystem/Assets/app.ico"
+        Width="1200" Height="760"
+        MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Sentinel.Brush.BgWindow}">
+
+    <Grid>
+        <dsControls:SentinelBackdrop />
+        <DockPanel LastChildFill="True">
+        <!-- ARCHITECTURAL TOP WIREFRAME BAR (Replaces Side Sidebar) -->
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource Sentinel.Brush.BgSidebar}"
+                BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <DockPanel LastChildFill="True">
+                <!-- Brand + Active Core Pill on Left -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <Image Source="avares://SentinelDesktop.DesignSystem/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="SENTINEL // BLUEPRINT" FontSize="12" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" LetterSpacing="1.5" />
+                        <TextBlock Text="MODULAR FACADE SHELL" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </StackPanel>
+
+                    <Border ds:ToneAssist.BadgeTone="{Binding ActiveCoreTone}" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActiveCoreDisplayName, StringFormat='CORE: {0}'}" FontSize="10" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding ActiveCoreTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Theme Quick Switch on Right -->
+                <Button DockPanel.Dock="Right"
+                        Command="{Binding CycleThemeCommand}"
+                        Classes="segment-btn"
+                        Padding="10,6" CornerRadius="4" VerticalAlignment="Center"
+                        ToolTip.Tip="Переключить тему / вернуться к боковому макету">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="THEME:" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ActiveThemeName}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Horizontal Navigation Tabs -->
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="dashboard" Classes="segment-btn" Classes.active="{Binding IsDashboardActive}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[01] ПАНЕЛЬ" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="servers" Classes="segment-btn" Classes.active="{Binding IsServersActive}" IsEnabled="{Binding !IsCoreLocked}" Opacity="{Binding LockedTabOpacity}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[02] УЗЛЫ" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="routing" Classes="segment-btn" Classes.active="{Binding IsRoutingActive}" IsEnabled="{Binding !IsCoreLocked}" Opacity="{Binding LockedTabOpacity}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[03] МАРШРУТЫ" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="hotspot" Classes="segment-btn" Classes.active="{Binding IsHotspotActive}" IsEnabled="{Binding !IsCoreLocked}" Opacity="{Binding LockedTabOpacity}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[04] HOTSPOT" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="security" Classes="segment-btn" Classes.active="{Binding IsSecurityActive}" IsEnabled="{Binding !IsCoreLocked}" Opacity="{Binding LockedTabOpacity}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[05] ЩИТ" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="cores" Classes="segment-btn" Classes.active="{Binding IsCoreManagerActive}" Padding="10,6" Margin="0,0,6,0" CornerRadius="4">
+                        <TextBlock Text="[06] ЯДРА" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="logs" Classes="segment-btn" Classes.active="{Binding IsLogsActive}" Padding="10,6" CornerRadius="4">
+                        <TextBlock Text="[07] ЛОГИ" FontSize="10.5" FontWeight="Bold" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Button>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- FALLBACK WORKSPACE FRAME -->
+        <Border Margin="14"
+                Background="{DynamicResource Sentinel.Brush.BgShellOuter}"
+                BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource Sentinel.Radius.Card}">
+            <TransitioningContentControl Content="{Binding CurrentPage}" />
+        </Border>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,325 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:facade="using:SentinelDesktop.Facade"
+             xmlns:models="using:SentinelDesktop.Models"
+             xmlns:ds="using:SentinelDesktop.DesignSystem.Attached"
+             x:Class="SentinelDesktop.Theme.Default.Views.CoreManagerView"
+             x:DataType="facade:ICoreManagerScreen"
+             x:Name="Root">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Margin="{DynamicResource Sentinel.Margin.Page}">
+            <!-- 1. TOOLBAR HEADER -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Управление ядрами и дизайном" FontSize="20" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource Sentinel.Brush.PrimaryContainer}" BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Badge}" Padding="8,2" VerticalAlignment="Center">
+                            <TextBlock Text="GitHub Sync" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Скачивание сборок ядер с GitHub, переключение тем и внешних дизайн-пакетов" FontSize="12" Foreground="{DynamicResource Sentinel.Brush.TextDim}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Button}" Padding="11,7" VerticalAlignment="Center">
+                        <CheckBox IsChecked="{Binding IncludePrereleases, Mode=TwoWay}"
+                                  VerticalAlignment="Center" Margin="0" MinHeight="0" Padding="7,0,0,0">
+                            <TextBlock Text="Beta / Pre-Release" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" VerticalAlignment="Center" />
+                        </CheckBox>
+                    </Border>
+
+                    <Button Command="{Binding OpenBinariesFolderCommand}"
+                            Padding="11,7" CornerRadius="{DynamicResource Sentinel.Radius.Button}"
+                            Background="{DynamicResource Sentinel.Brush.NeutralContainer}"
+                            BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}"
+                            BorderThickness="1" Cursor="Hand" ToolTip.Tip="Открыть папку binaries в Проводнике">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z" Width="11" Height="11" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                            <TextBlock Text="Папка binaries" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding RefreshAllCommand}"
+                            Classes="accent-glow" Padding="12,7" CornerRadius="{DynamicResource Sentinel.Radius.Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" Width="11" Height="11" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                            <TextBlock Text="Обновить списки" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border IsVisible="{Binding HasStatusMessage}"
+                    Background="{DynamicResource Sentinel.Brush.InfoContainer}"
+                    BorderBrush="{DynamicResource Sentinel.Brush.InfoBorder}"
+                    BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Card}" Padding="14,10">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Sentinel.Brush.Info}"
+                           FontFamily="{DynamicResource Sentinel.Font.Mono}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- 1.1 PLUGGABLE DESIGN SYSTEM & THEME PACKS CARD -->
+            <Border Classes="glass-card" Padding="20,18">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <PathIcon Data="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"
+                                          Width="15" Height="15" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" VerticalAlignment="Center" />
+                                <TextBlock Text="Оформление и Дизайн-система" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource Sentinel.Brush.InfoContainer}" BorderBrush="{DynamicResource Sentinel.Brush.InfoBorder}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Badge}" Padding="7,2">
+                                    <TextBlock Text="{Binding ActiveThemeId}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Модульный UI-фасад: переключение встроенных тем, раскладок и JSON-пакетов без перезапуска ядра" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Command="{Binding OpenThemesFolderCommand}"
+                                    Padding="11,7" CornerRadius="{DynamicResource Sentinel.Radius.Button}"
+                                    Background="{DynamicResource Sentinel.Brush.NeutralContainer}"
+                                    BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand">
+                                <TextBlock Text="Папка тем" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                            </Button>
+                            <Button Command="{Binding ReloadThemesCommand}"
+                                    Padding="11,7" CornerRadius="{DynamicResource Sentinel.Radius.Button}"
+                                    Background="{DynamicResource Sentinel.Brush.NeutralContainer}"
+                                    BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand">
+                                <TextBlock Text="Обновить темы" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding AvailableThemes}" x:CompileBindings="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding #Root.DataContext.SelectThemeCommand}"
+                                        CommandParameter="{Binding Id}"
+                                        Classes="theme-card"
+                                        Margin="0,0,10,10">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" VerticalAlignment="Center"
+                                                Background="{DynamicResource Sentinel.Brush.PrimaryContainer}"
+                                                BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}"
+                                                BorderThickness="1" CornerRadius="6" Padding="7,2"
+                                                IsVisible="{Binding HasCustomShell}">
+                                            <TextBlock Text="CUSTOM LAYOUT" FontSize="9" FontWeight="Bold"
+                                                       Foreground="{DynamicResource Sentinel.Brush.AccentHover}"
+                                                       FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                        </Border>
+                                        <StackPanel Spacing="3">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                                <Border IsVisible="{Binding IsExternal}" Background="{DynamicResource Sentinel.Brush.InfoContainer}" CornerRadius="4" Padding="5,1">
+                                                    <TextBlock Text="JSON" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- 1.2 APP UPDATE CARD -->
+            <Border Classes="glass-card" Padding="20,18">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <PathIcon Data="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"
+                                          Width="15" Height="15" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" VerticalAlignment="Center" />
+                                <TextBlock Text="Обновление Sentinel Desktop" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" VerticalAlignment="Center" />
+
+                                <Border ds:ToneAssist.BadgeTone="{Binding AppStatusTone}" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Text="!" ds:ToneAssist.ForegroundTone="{Binding AppStatusTone}" FontSize="11" FontWeight="ExtraBold" IsVisible="{Binding HasAppUpdate}" />
+                                        <TextBlock Text="{Binding AppStatusBadge}" FontSize="10" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding AppStatusTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Проверка свежих релизов десктоп-клиента на GitHub и установка в 1 клик" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Button Command="{Binding CheckAppUpdateCommand}"
+                                    Padding="12,8" CornerRadius="8" Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" Width="11" Height="11" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                    <TextBlock Text="Проверить" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding ApplyAppUpdateCommand}"
+                                    IsVisible="{Binding HasAppUpdate}"
+                                    Padding="14,8" CornerRadius="8" Classes="accent-glow">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" Width="12" Height="12" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                                    <TextBlock Text="Обновить сейчас" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding ApplyAppUpdateCommand}"
+                                    IsVisible="{Binding !HasAppUpdate}"
+                                    Padding="12,8" CornerRadius="8" Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand"
+                                    ToolTip.Tip="Принудительно переустановить текущую сборку с GitHub">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" Width="11" Height="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                                    <TextBlock Text="Переустановить" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding OpenDesktopReleasesCommand}"
+                                    Padding="10,8" CornerRadius="8" Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand" ToolTip.Tip="Открыть релизы на GitHub">
+                                <TextBlock Text="GitHub" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*">
+                        <Border Grid.Column="0" Classes="sub-panel" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="ТЕКУЩАЯ ВЕРСИЯ" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                <TextBlock Text="{Binding AppCurrentVersion, StringFormat='v{0}'}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="sub-panel" Margin="8,0,0,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="ДОСТУПНАЯ ВЕРСИЯ НА GITHUB" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                <TextBlock Text="{Binding AppLatestVersion, StringFormat='v{0}'}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border IsVisible="{Binding HasAppUpdate}" Classes="sub-panel">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ЧТО НОВОГО В ЭТОМ РЕЛИЗЕ:" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBlock Text="{Binding AppReleaseNotes}" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" MaxHeight="80" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 1.5 LOG LEVEL SETTINGS CARD -->
+            <Border Classes="glass-card" Padding="20,16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" Width="14" Height="14" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                            <TextBlock Text="Уровень детализации логов ядра" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                        </StackPanel>
+                        <TextBlock Text="Определяет подробность вывода для ядра Sing-box (trace / debug / info / warn / error)" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextDim}" />
+                    </StackPanel>
+
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding AvailableLogLevels}"
+                              SelectedItem="{Binding SelectedLogLevel, Mode=TwoWay}"
+                              Width="260" Height="36" CornerRadius="8" VerticalAlignment="Center" FontSize="12">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:LogLevelOption">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                    <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- 2. CORE CARDS -->
+            <ItemsControl ItemsSource="{Binding Cards}" x:CompileBindings="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Classes="glass-card" Margin="0,0,0,16" Padding="20,18">
+                            <StackPanel Spacing="14">
+                                <DockPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                        <Button IsVisible="{Binding IsEngineType}"
+                                                Command="{Binding #Root.DataContext.SetActiveEngineCommand}"
+                                                CommandParameter="{Binding CoreKey}"
+                                                ds:ToneAssist.BadgeTone="{Binding ActiveBadgeTone}"
+                                                BorderThickness="1" CornerRadius="8" Padding="10,4" Cursor="Hand"
+                                                ToolTip.Tip="Выбрать в качестве рабочего ядра для туннеля">
+                                            <TextBlock Text="{Binding ActiveBadgeText}" FontSize="11" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding ActiveBadgeTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                        </Button>
+
+                                        <Border ds:ToneAssist.BadgeTone="{Binding AccentTone}" BorderThickness="1"
+                                                CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding InstalledVersion, StringFormat='Текущая: {0}'}"
+                                                       FontSize="11" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding AccentTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="3">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="16" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                            <Border Background="{DynamicResource Sentinel.Brush.NeutralContainer}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextDim}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Grid ColumnDefinitions="*,16,Auto">
+                                    <ComboBox Grid.Column="0"
+                                              ItemsSource="{Binding AvailableReleases}"
+                                              SelectedItem="{Binding SelectedRelease, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch"
+                                              CornerRadius="10" Padding="12,8"
+                                              PlaceholderText="Выберите версию для загрузки...">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,2,0,2">
+                                                    <Border ds:ToneAssist.BackgroundTone="{Binding ReleaseTypeTone}" CornerRadius="4" Padding="6,1" Margin="0,0,8,0" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ReleaseTypeBadge}" FontSize="9" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding ReleaseTypeTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding TagName}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" FontFamily="{DynamicResource Sentinel.Font.Mono}" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left" />
+                                                    <TextBlock Text="{Binding PublishedDateFormatted, StringFormat='({0})'}" FontSize="10" Foreground="{DynamicResource Sentinel.Brush.TextDim}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <Button Grid.Column="2"
+                                            Command="{Binding DownloadSelectedCommand}"
+                                            IsEnabled="{Binding CanDownload}"
+                                            ds:ToneAssist.BadgeTone="{Binding InstallButtonTone}"
+                                            BorderThickness="1" Padding="18,10" CornerRadius="10" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Data="{Binding InstallButtonIcon}" Width="13" Height="13" ds:ToneAssist.ForegroundTone="{Binding InstallButtonTone}" />
+                                            <TextBlock Text="{Binding InstallButtonText}" FontSize="12" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding InstallButtonTone}" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Border IsVisible="{Binding DownloadStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Background="{DynamicResource Sentinel.Brush.BgSurfaceSub}" BorderBrush="{DynamicResource Sentinel.Brush.InfoBorder}" BorderThickness="1"
+                                        CornerRadius="10" Padding="14,10">
+                                    <StackPanel Spacing="6">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding DownloadStatus}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" DockPanel.Dock="Left" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding DownloadPercentDisplay}" IsVisible="{Binding IsDownloading}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" FontFamily="{DynamicResource Sentinel.Font.Mono}" HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <ProgressBar IsVisible="{Binding IsDownloading}" Value="{Binding DownloadProgress}" Minimum="0" Maximum="1" Height="6" CornerRadius="3" Foreground="{DynamicResource Sentinel.Brush.Info}" Background="{DynamicResource Sentinel.Brush.BorderSubtle}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

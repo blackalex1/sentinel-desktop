@@ -6,26 +6,24 @@
     <LangVersion>latest</LangVersion>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.0.4</Version>
-    <AssemblyVersion>0.0.4.0</AssemblyVersion>
-    <FileVersion>0.0.4.0</FileVersion>
-    <InformationalVersion>0.0.4</InformationalVersion>
+    <Version>0.0.5</Version>
+    <AssemblyVersion>0.0.5.0</AssemblyVersion>
+    <FileVersion>0.0.5.0</FileVersion>
+    <InformationalVersion>0.0.5</InformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <DefaultItemExcludes>$(DefaultItemExcludes);modules\**;tests\**;themes\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
-    <Folder Include="Services\" />
-    <Folder Include="ViewModels\" />
-    <Folder Include="Views\" />
     <AvaloniaResource Include="Assets\**" />
     <EmbeddedResource Include="binaries\wintun.dll" LogicalName="wintun.dll" />
-    <Content Include="binaries\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="binaries\*.exe;binaries\*.dat;binaries\wintun.dll;binaries\libsentinel-core-windows-amd64.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="themes\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,5 +34,13 @@
     <PackageReference Include="FluentAvaloniaUI" Version="2.1.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="Avalonia.Svg.Skia" Version="11.2.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="modules\SentinelDesktop.Facade\SentinelDesktop.Facade.csproj" />
+    <ProjectReference Include="modules\SentinelDesktop.Core\SentinelDesktop.Core.csproj" />
+    <ProjectReference Include="modules\SentinelDesktop.DesignSystem\SentinelDesktop.DesignSystem.csproj" />
+    <ProjectReference Include="modules\SentinelDesktop.Theme.Default\SentinelDesktop.Theme.Default.csproj" />
+    <ProjectReference Include="modules\SentinelDesktop.Theme.MinimalBlueprint\SentinelDesktop.Theme.MinimalBlueprint.csproj" />
   </ItemGroup>
 </Project>

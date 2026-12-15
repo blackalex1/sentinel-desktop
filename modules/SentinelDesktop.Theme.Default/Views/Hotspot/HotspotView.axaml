@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:facade="using:SentinelDesktop.Facade"
+             xmlns:ds="using:SentinelDesktop.DesignSystem.Attached"
+             x:Class="SentinelDesktop.Theme.Default.Views.HotspotView"
+             x:DataType="facade:IHotspotScreen"
+             x:Name="Root">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Margin="{DynamicResource Sentinel.Margin.Page}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                    <TextBlock Text="Раздача с мобильного телефона" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                    <TextBlock Text="Безопасное сопряжение с точкой доступа Wi-Fi (Sentinel Phone Tethering)" FontSize="12" Foreground="{DynamicResource Sentinel.Brush.TextDim}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Grid.Column="1" Background="{DynamicResource Sentinel.Brush.InfoContainer}" BorderBrush="{DynamicResource Sentinel.Brush.InfoBorder}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Badge}" Padding="12,6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" Width="14" Height="14" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                        <TextBlock Text="{Binding DiscoveryStatusText}" FontSize="11" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding DiscoveryStatusTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="1.2*,18,*">
+                <Border Grid.Column="0" Classes="glass-card" Padding="22">
+                    <StackPanel Spacing="16">
+                        <DockPanel>
+                            <Border Width="40" Height="40" CornerRadius="{DynamicResource Sentinel.Radius.SubCard}" Background="{DynamicResource Sentinel.Brush.PrimaryContainer}" BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}" BorderThickness="1" Margin="0,0,14,0" DockPanel.Dock="Left">
+                                <PathIcon Data="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" Width="18" Height="18" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Подключение к мобильной точке доступа" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                <TextBlock Text="Защищенное туннелирование трафика ПК через смартфон" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextDim}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Обнаруженные сетевые шлюзы:" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                            <ItemsControl ItemsSource="{Binding CandidateGateways}" x:CompileBindings="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding #Root.DataContext.SelectGatewayCommand}"
+                                                CommandParameter="{Binding}"
+                                                Classes="segment-btn"
+                                                Margin="0,0,6,6" Padding="10,5">
+                                            <TextBlock Text="{Binding}" FontSize="11" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="IP-адрес телефона в сети Wi-Fi:" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                            <Grid ColumnDefinitions="*,10,Auto">
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding TargetIp, Mode=TwoWay}"
+                                         Watermark="например: 192.168.43.1"
+                                         Padding="12,8" CornerRadius="{DynamicResource Sentinel.Radius.Input}"
+                                         FontFamily="{DynamicResource Sentinel.Font.Mono}" FontSize="12" />
+
+                                <Button Grid.Column="2"
+                                        Command="{Binding ProbePhoneCommand}"
+                                        IsEnabled="{Binding !IsScanning}"
+                                        Classes="segment-btn"
+                                        Padding="14,8" CornerRadius="{DynamicResource Sentinel.Radius.Button}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" Width="12" Height="12" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                        <TextBlock Text="Найти телефон" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Background="{DynamicResource Sentinel.Brush.BgSurfaceInput}" BorderBrush="{DynamicResource Sentinel.Brush.BorderDefault}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.SubCard}" Padding="16,14">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="КОД ПОДТВЕРЖДЕНИЯ" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                <TextBlock Text="{Binding CurrentPin}" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" LetterSpacing="6" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                ds:ToneAssist.BadgeTone="{Binding StatusTone}"
+                                BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.SubCard}" Padding="12,8">
+                            <TextBlock Text="{Binding StatusMessage}" FontSize="11" FontWeight="Bold" ds:ToneAssist.ForegroundTone="{Binding StatusTone}" TextWrapping="Wrap" />
+                        </Border>
+
+                        <Button Command="{Binding RequestPairingAndConnectCommand}"
+                                IsEnabled="{Binding !IsPairing}"
+                                Classes="accent-glow"
+                                Padding="18,12" CornerRadius="{DynamicResource Sentinel.Radius.Button}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                                <PathIcon Data="M7 2v11h3v9l7-12h-4l4-8z" Width="14" Height="14" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}"
+                                          IsVisible="{Binding !IsPairing}" />
+                                <ProgressBar IsIndeterminate="True" Width="16" Height="16" Foreground="{DynamicResource Sentinel.Brush.AccentHover}"
+                                             IsVisible="{Binding IsPairing}" />
+                                <TextBlock Text="Ожидание подтверждения на телефоне..."
+                                           IsVisible="{Binding IsPairing}"
+                                           FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                                <TextBlock Text="Выполнить сопряжение"
+                                           IsVisible="{Binding !IsPairing}"
+                                           FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="glass-card" Padding="22">
+                    <StackPanel Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Sentinel.Brush.SuccessContainer}" BorderBrush="{DynamicResource Sentinel.Brush.SuccessBorder}" BorderThickness="1">
+                                <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" Width="16" Height="16" Foreground="{DynamicResource Sentinel.Brush.Success}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Инструкция по подключению" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                <TextBlock Text="4 простых шага для раздачи интернета" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextDim}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Spacing="12">
+                            <Border Classes="sub-panel" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="ШАГ 1: ТОЧКА ДОСТУПА" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    <TextBlock Text="Включите «Точку доступа Wi-Fi» на вашем смартфоне (Android / iOS)." FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="sub-panel" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="ШАГ 2: ПОДКЛЮЧЕНИЕ ПК" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    <TextBlock Text="Подключите этот компьютер к созданной Wi-Fi сети вашего смартфона." FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="sub-panel" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="ШАГ 3: SENTINEL MOBILE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    <TextBlock Text="Откройте приложение Sentinel Mobile на телефоне и включите VPN." FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="sub-panel" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="ШАГ 4: СОПРЯЖЕНИЕ" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Info}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    <TextBlock Text="Нажмите «Выполнить сопряжение», сверьте 6-значный код подтверждения на экране телефона и нажмите «РАЗРЕШИТЬ»." FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <Button Command="{Binding OpenMobileGithubCommand}"
+                                Classes="segment-btn"
+                                Padding="14,10" CornerRadius="10"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <PathIcon Data="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" Width="13" Height="13" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" />
+                                <TextBlock Text="Скачать Sentinel Mobile (GitHub)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

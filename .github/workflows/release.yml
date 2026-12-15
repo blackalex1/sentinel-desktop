@@ -49,14 +49,14 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path binaries
           
-          # Fetch sentinel-core.dll from official engine release if absent
-          if (-not (Test-Path "binaries\sentinel-core.dll")) {
-            Write-Host "==> Fetching sentinel-core-windows-amd64.dll from blackalex1/sentinel-core..."
+          # Fetch libsentinel-core-windows-amd64.dll from official engine release if absent
+          if (-not (Test-Path "binaries\libsentinel-core-windows-amd64.dll")) {
+            Write-Host "==> Fetching libsentinel-core-windows-amd64.dll from blackalex1/sentinel-core..."
             try {
-              curl.exe -L -s -f -o "binaries\sentinel-core.dll" "https://github.com/blackalex1/sentinel-core/releases/latest/download/sentinel-core-windows-amd64.dll"
-              Write-Host "==> sentinel-core.dll ready."
+              curl.exe -L -s -f -o "binaries\libsentinel-core-windows-amd64.dll" "https://github.com/blackalex1/sentinel-core/releases/latest/download/libsentinel-core-windows-amd64.dll"
+              Write-Host "==> libsentinel-core-windows-amd64.dll ready."
             } catch {
-              Write-Warning "Could not download sentinel-core.dll: $_"
+              Write-Warning "Could not download libsentinel-core-windows-amd64.dll: $_"
             }
           }
 

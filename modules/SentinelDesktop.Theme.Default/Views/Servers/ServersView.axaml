@@ -1,0 +1,400 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:facade="using:SentinelDesktop.Facade"
+             xmlns:ds="using:SentinelDesktop.DesignSystem.Attached"
+             x:Class="SentinelDesktop.Theme.Default.Views.ServersView"
+             x:DataType="facade:IServersScreen"
+             x:Name="Root">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="{DynamicResource Sentinel.Margin.Page}">
+        <!-- 1. TOOLBAR HEADER -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="Подключения и серверы" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                    <Border Background="{DynamicResource Sentinel.Brush.PrimaryContainer}" BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}" BorderThickness="1" CornerRadius="{DynamicResource Sentinel.Radius.Badge}" Padding="8,2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalServersCount, StringFormat='Узлов: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Нативная конфигурация защищенных туннелей VLESS Reality, Trojan, Hysteria 2" FontSize="12" Foreground="{DynamicResource Sentinel.Brush.TextDim}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Button Command="{Binding PingAllCommand}"
+                        Padding="14,9" CornerRadius="{DynamicResource Sentinel.Radius.Button}" Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="M2 22h20V2z" Width="13" Height="13" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                        <TextBlock Text="Тест пинга всех" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Command="{Binding OpenImportDialogCommand}"
+                        Classes="accent-glow" Padding="16,9" CornerRadius="{DynamicResource Sentinel.Radius.Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" Width="12" Height="12" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                        <TextBlock Text="Импорт ссылки" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 1.5. MISSING CORE WARNING BANNER -->
+        <Border Grid.Row="1" IsVisible="{Binding IsCoreMissing}"
+                Background="{DynamicResource Sentinel.Brush.WarningContainer}" BorderBrush="{DynamicResource Sentinel.Brush.WarningBorder}" BorderThickness="1.5"
+                CornerRadius="14" Padding="16,12" Margin="0,0,0,16">
+            <DockPanel>
+                <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Sentinel.Brush.WarningContainer}" BorderBrush="{DynamicResource Sentinel.Brush.WarningBorder}" BorderThickness="1" Margin="0,0,12,0" DockPanel.Dock="Left">
+                    <PathIcon Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" Width="16" Height="16" Foreground="{DynamicResource Sentinel.Brush.Warning}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <Button Command="{Binding GoToCoreManagerCommand}"
+                        DockPanel.Dock="Right" Background="{DynamicResource Sentinel.Brush.WarningBorder}"
+                        Padding="14,7" CornerRadius="10" Cursor="Hand" VerticalAlignment="Center">
+                    <TextBlock Text="Скачать ядро Sentinel" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                </Button>
+
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="ТРЕБУЕТСЯ ЯДРО SENTINEL (FFI ENGINE)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Warning}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                    <TextBlock Text="Нативная библиотека sentinel-core.dll не найдена. Установите её для импорта ссылок, компиляции и пинга." FontSize="11.5" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. STATUS NOTIFICATION BANNER -->
+        <Border Grid.Row="1" IsVisible="{Binding HasStatusMessage}"
+                Background="{DynamicResource Sentinel.Brush.InfoContainer}" BorderBrush="{DynamicResource Sentinel.Brush.InfoBorder}" BorderThickness="1"
+                CornerRadius="12" Padding="14,10" Margin="0,0,0,16">
+            <DockPanel>
+                <PathIcon Data="M7 2v11h3v9l7-12h-4l4-8z" Width="14" Height="14" Foreground="{DynamicResource Sentinel.Brush.Info}" Margin="0,0,10,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" VerticalAlignment="Center" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+            </DockPanel>
+        </Border>
+
+        <!-- 3. IMPORT DIALOG PANEL -->
+        <Border Grid.Row="1" IsVisible="{Binding IsImportOpen}"
+                Classes="glass-card" Padding="20" Margin="0,0,0,18"
+                BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}">
+            <StackPanel Spacing="12">
+                <DockPanel>
+                    <TextBlock Text="Импорт конфигурации узлов через ядро Sentinel" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" DockPanel.Dock="Left" />
+                    <Button Command="{Binding CloseImportDialogCommand}" Background="Transparent" Padding="4" HorizontalAlignment="Right" Cursor="Hand">
+                        <TextBlock Text="✕" FontSize="13" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                    </Button>
+                </DockPanel>
+
+                <Border IsVisible="{Binding IsCoreMissing}"
+                        Background="{DynamicResource Sentinel.Brush.WarningContainer}" BorderBrush="{DynamicResource Sentinel.Brush.WarningBorder}" BorderThickness="1"
+                        CornerRadius="10" Padding="16,14">
+                    <DockPanel>
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Sentinel.Brush.WarningContainer}" BorderBrush="{DynamicResource Sentinel.Brush.WarningBorder}" BorderThickness="1" Margin="0,0,12,0" DockPanel.Dock="Left">
+                            <PathIcon Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" Width="16" Height="16" Foreground="{DynamicResource Sentinel.Brush.Warning}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Command="{Binding GoToCoreManagerCommand}"
+                                DockPanel.Dock="Right" Background="{DynamicResource Sentinel.Brush.WarningBorder}"
+                                Padding="14,8" CornerRadius="8" Cursor="Hand" VerticalAlignment="Center">
+                            <TextBlock Text="Скачать ядро во вкладке «Ядра» →" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                        </Button>
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="ИМПОРТ НЕДОСТУПЕН БЕЗ ЯДРА" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.Warning}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBlock Text="Парсинг и валидация конфигураций выполняются через Sentinel FFI Engine (sentinel-core.dll)." FontSize="11.5" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <StackPanel IsVisible="{Binding !IsCoreMissing}" Spacing="12">
+                    <TextBox Text="{Binding ImportUriText, Mode=TwoWay}"
+                             AcceptsReturn="True"
+                             Watermark="Вставьте ссылки формата vless://, vmess://, trojan://, ss://, hysteria2:// (по одной на строку)"
+                             Height="75" FontFamily="{DynamicResource Sentinel.Font.Mono}" FontSize="11" CornerRadius="10" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Command="{Binding PasteFromClipboardCommand}"
+                                Padding="12,7" CornerRadius="10" Background="{DynamicResource Sentinel.Brush.NeutralContainer}" Cursor="Hand">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" Width="12" Height="12" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                                <TextBlock Text="Вставить из буфера" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding CloseImportDialogCommand}"
+                                Padding="14,7" CornerRadius="10" Background="Transparent" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" Cursor="Hand">
+                            <TextBlock Text="Отмена" FontSize="11" FontWeight="SemiBold" />
+                        </Button>
+
+                        <Button Command="{Binding ImportUriCommand}"
+                                Classes="accent-glow" Padding="16,7" CornerRadius="10">
+                            <TextBlock Text="Импортировать" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 3.5 EDIT SERVER MODAL PANEL -->
+        <Border Grid.Row="1" IsVisible="{Binding IsEditOpen}"
+                Classes="glass-card" Padding="22,18" Margin="0,0,0,18"
+                BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}">
+            <StackPanel Spacing="14">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource Sentinel.Brush.PrimaryContainer}" BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}" BorderThickness="1" CornerRadius="8" Padding="6,4">
+                            <PathIcon Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" Width="12" Height="12" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" />
+                        </Border>
+                        <TextBlock Text="Параметры подключения" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding EditingServer.Name, StringFormat='({0})'}" FontSize="13" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Command="{Binding CloseEditDialogCommand}" Background="Transparent" Padding="4" HorizontalAlignment="Right" Cursor="Hand">
+                        <TextBlock Text="✕" FontSize="13" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" />
+                    </Button>
+                </DockPanel>
+
+                <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*,*" x:CompileBindings="False">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,6,10">
+                            <TextBlock Text="ИМЯ УЗЛА" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Name, Mode=TwoWay}" CornerRadius="8" FontSize="11.5" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="6,0,6,10">
+                            <TextBlock Text="ПРОТОКОЛ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableProtocols}" SelectedValue="{Binding EditingProtocol, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4" Margin="6,0,0,10">
+                            <TextBlock Text="СТРАНА / КОД" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Country, Mode=TwoWay}" Watermark="AUTO, DE, NL, US..." CornerRadius="8" FontSize="11.5" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,6,10">
+                            <TextBlock Text="АДРЕС СЕРВЕРА (ХОСТ / IP)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Address, Mode=TwoWay}" Watermark="IP или домен" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="6,0,6,10">
+                            <TextBlock Text="ПОРТ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Port, Mode=TwoWay}" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" Margin="6,0,0,10">
+                            <TextBlock Text="ТРАНСПОРТ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableTransports}" SelectedValue="{Binding EditingTransport, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,6,10" IsVisible="{Binding ShowUuidField}">
+                            <TextBlock Text="UUID (КЛЮЧ ПОЛЬЗОВАТЕЛЯ)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Uuid, Mode=TwoWay}" Watermark="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,6,10" IsVisible="{Binding ShowPrimaryPasswordOnly}">
+                            <TextBlock Text="ПАРОЛЬ / СЕКРЕТ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Password, Mode=TwoWay}" Watermark="Пароль или секрет протокола" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="6,0,6,10">
+                            <TextBlock Text="БЕЗОПАСНОСТЬ (SECURITY)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableSecurities}" SelectedValue="{Binding EditingSecurity, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4" Margin="6,0,0,10" IsVisible="{Binding ShowFingerprintField}">
+                            <TextBlock Text="FINGERPRINT (TLS)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableFingerprints}" SelectedValue="{Binding EditingFp, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.Column="0" Spacing="4" Margin="0,0,6,10">
+                            <TextBlock Text="SNI (SERVER NAME)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Sni, Mode=TwoWay}" Watermark="Маскировочный домен" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4" Margin="6,0,6,10">
+                            <TextBlock Text="PUBLIC KEY (PBK REALITY)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Pbk, Mode=TwoWay}" Watermark="Ключ Reality (pbk)" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.Column="2" Spacing="4" Margin="6,0,0,10">
+                            <TextBlock Text="SHORT ID (SID)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Sid, Mode=TwoWay}" Watermark="sid (напр. 6ba85179e30d4fc2)" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="4" Grid.Column="0" Spacing="4" Margin="0,0,6,10" IsVisible="{Binding ShowFlowField}">
+                            <TextBlock Text="XTLS FLOW" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableFlows}" SelectedValue="{Binding EditingFlow, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="4" Grid.Column="1" Spacing="4" Margin="6,0,6,10" IsVisible="{Binding ShowXhttpModeField}">
+                            <TextBlock Text="XHTTP MODE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableXhttpModes}" SelectedValue="{Binding EditingXhttpMode, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="4" Grid.Column="2" Spacing="4" Margin="6,0,0,10" IsVisible="{Binding ShowHeaderTypeField}">
+                            <TextBlock Text="TCP ЗАГОЛОВОК" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <ComboBox ItemsSource="{Binding AvailableHeaderTypes}" SelectedValue="{Binding EditingHeaderType, Mode=TwoWay}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" CornerRadius="8" FontSize="11.5" Height="32" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="5" Grid.Column="0" Spacing="4" Margin="0,0,6,10" IsVisible="{Binding ShowUsernameField}">
+                            <TextBlock Text="ЛОГИН (USERNAME)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Username, Mode=TwoWay}" Watermark="Имя пользователя (опционально)" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="5" Grid.Column="0" Spacing="4" Margin="0,0,6,10" IsVisible="{Binding ShowTuicPasswordField}">
+                            <TextBlock Text="ПАРОЛЬ (TUIC)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                            <TextBox Text="{Binding EditingServer.Password, Mode=TwoWay}" Watermark="Пароль TUIC" CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" Margin="0,2,0,0" IsVisible="{Binding ShowCertPinField}">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,10,0">
+                                <TextBlock Text="PINNED SHA256 FINGERPRINT (TLS)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding EditingServer.PinnedPeerCertSha256, Mode=TwoWay}"
+                                             Watermark="64-hex SHA-256 отпечаток сертификата (Xray 26+ / Sing-box)"
+                                             CornerRadius="8" FontSize="11.5" FontFamily="{DynamicResource Sentinel.Font.Mono}" Margin="0,0,8,0" />
+                                    <Button Grid.Column="1"
+                                            Command="{Binding FetchCertPinCommand}"
+                                            IsEnabled="{Binding !IsFetchingCertPin}"
+                                            Padding="12,6" CornerRadius="8"
+                                            Background="{DynamicResource Sentinel.Brush.NeutralContainer}"
+                                            BorderBrush="{DynamicResource Sentinel.Brush.Info}" BorderThickness="1"
+                                            Cursor="Hand" ToolTip.Tip="Снять SHA-256 отпечаток сертификата с сервера по TLS">
+                                        <TextBlock Text="Снять SHA-256" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+
+                            <CheckBox Grid.Column="1"
+                                      IsVisible="{Binding ShowAllowInsecureField}"
+                                      IsChecked="{Binding EditingServer.Insecure, Mode=TwoWay}"
+                                      VerticalAlignment="Bottom" Margin="6,0,0,6"
+                                      ToolTip.Tip="Разрешить недоверенные TLS-сертификаты (только для Sing-box; Xray 26+ использует Pinned SHA256)">
+                                <TextBlock Text="Allow Insecure" FontSize="11.5" Foreground="{DynamicResource Sentinel.Brush.Warning}" VerticalAlignment="Center" />
+                            </CheckBox>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+
+                <DockPanel Margin="0,4,0,0">
+                    <Button Command="{Binding CopyGeneratedUriCommand}"
+                            DockPanel.Dock="Left"
+                            Padding="10,6" CornerRadius="8"
+                            Background="{DynamicResource Sentinel.Brush.NeutralContainer}"
+                            BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}"
+                            BorderThickness="1" Cursor="Hand" ToolTip.Tip="Сгенерировать и скопировать ссылку через sentinel-core">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" Width="11" Height="11" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                            <TextBlock Text="Копировать URI ссылку" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                        </StackPanel>
+                    </Button>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Command="{Binding CloseEditDialogCommand}"
+                                Padding="14,7" CornerRadius="10" Background="Transparent" Foreground="{DynamicResource Sentinel.Brush.TextMuted}" Cursor="Hand">
+                            <TextBlock Text="Отмена" FontSize="11.5" FontWeight="SemiBold" />
+                        </Button>
+
+                        <Button Command="{Binding SaveEditedServerCommand}"
+                                Classes="accent-glow" Padding="18,7" CornerRadius="10">
+                            <TextBlock Text="Сохранить изменения" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextOnPrimary}" />
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 4. SERVERS LIST VIEW -->
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Servers}" x:CompileBindings="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Classes="glass-card"
+                                Margin="0,0,0,12" Padding="18,14"
+                                ds:ToneAssist.BorderTone="{Binding CardBorderTone}">
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <Button Command="{Binding #Root.DataContext.SelectServerCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" ToolTip.Tip="Выбрать активный сервер">
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{DynamicResource Sentinel.Brush.BgShellOuter}"
+                                                ds:ToneAssist.BorderTone="{Binding SelectionDotBorderTone}"
+                                                BorderThickness="2">
+                                            <Ellipse Width="10" Height="10"
+                                                     ds:ToneAssist.FillTone="{Binding SelectionDotFillTone}" />
+                                        </Border>
+                                    </Button>
+
+                                    <Border Width="38" Height="38" CornerRadius="12"
+                                            ds:ToneAssist.BadgeTone="{Binding BadgeTone}"
+                                            BorderThickness="1"
+                                            ToolTip.Tip="{Binding BadgeToolTip}">
+                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock IsVisible="{Binding IsTextBadge}"
+                                                       Text="{Binding BadgeText}"
+                                                       FontSize="12" FontWeight="ExtraBold"
+                                                       ds:ToneAssist.ForegroundTone="{Binding BadgeTone}"
+                                                       FontFamily="{DynamicResource Sentinel.Font.Mono}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <PathIcon IsVisible="{Binding IsIconBadge}"
+                                                      Data="{Binding BadgeIcon}"
+                                                      Width="15" Height="15"
+                                                      ds:ToneAssist.ForegroundTone="{Binding BadgeTone}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                    <Button Command="{Binding #Root.DataContext.PingSingleCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" ToolTip.Tip="Нажмите для замера пинга">
+                                        <Border ds:ToneAssist.BadgeTone="{Binding PingTone}"
+                                                BorderThickness="1" CornerRadius="10" Padding="10,5">
+                                            <TextBlock Text="{Binding PingDisplay}" FontSize="11" FontWeight="Bold"
+                                                       ds:ToneAssist.ForegroundTone="{Binding PingTone}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                        </Border>
+                                    </Button>
+
+                                    <Button Command="{Binding #Root.DataContext.PingSingleCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1"
+                                            Padding="9,8" CornerRadius="8" Cursor="Hand" ToolTip.Tip="Проверить пинг">
+                                        <PathIcon Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" Width="13" Height="13" Foreground="{DynamicResource Sentinel.Brush.Info}" />
+                                    </Button>
+
+                                    <Button Command="{Binding #Root.DataContext.OpenEditDialogCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="{DynamicResource Sentinel.Brush.NeutralContainer}" BorderBrush="{DynamicResource Sentinel.Brush.NeutralBorder}" BorderThickness="1"
+                                            Padding="9,8" CornerRadius="8" Cursor="Hand" ToolTip.Tip="Редактировать параметры подключения">
+                                        <PathIcon Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" Width="13" Height="13" Foreground="{DynamicResource Sentinel.Brush.TextSecondary}" />
+                                    </Button>
+
+                                    <Button Command="{Binding #Root.DataContext.DeleteServerCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="{DynamicResource Sentinel.Brush.DangerContainer}" BorderBrush="{DynamicResource Sentinel.Brush.DangerBorder}" BorderThickness="1"
+                                            Padding="9,8" CornerRadius="8" Cursor="Hand" ToolTip.Tip="Удалить узел">
+                                        <PathIcon Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" Width="13" Height="13" Foreground="{DynamicResource Sentinel.Brush.Danger}" />
+                                    </Button>
+                                </StackPanel>
+
+                                <Button Command="{Binding #Root.DataContext.SelectServerCommand}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent" BorderThickness="0" Padding="0"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Cursor="Hand">
+                                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Background="{DynamicResource Sentinel.Brush.PrimaryContainer}" BorderBrush="{DynamicResource Sentinel.Brush.BorderHighlight}" BorderThickness="1" CornerRadius="6" Padding="6,1">
+                                                <TextBlock Text="{Binding ProtocolDisplay}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.AccentHover}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                            </Border>
+
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Sentinel.Brush.TextPrimary}" />
+                                        </StackPanel>
+
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Sentinel.Brush.TextDim}" FontFamily="{DynamicResource Sentinel.Font.Mono}" />
+                                    </StackPanel>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
