@@ -17,7 +17,7 @@ public class AppUpdateService
     private static readonly Lazy<AppUpdateService> _instance = new(() => new AppUpdateService());
     public static AppUpdateService Instance => _instance.Value;
 
-    public const string CurrentVersion = "0.0.5";
+    public const string CurrentVersion = "0.0.6";
     private readonly HttpClient _httpClient;
     private GithubAsset? _latestExeAsset;
     private List<GithubAsset> _latestReleaseAssets = new();
